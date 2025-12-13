@@ -1,0 +1,36 @@
+header {
+    width: 100%;
+    border-bottom: 1px solid #D9D9D9;
+    .container {
+        display: flex;
+        justify-content: space-between;
+        padding: 30px 33px;
+    }
+    .menu {
+        display: flex;
+        align-items: center;
+        nav {
+            ul {
+                display: flex;
+                li {
+                    padding: 8px;
+                    border-radius: 8px;
+                    &.active {
+                        background: #F5F5F5;
+                        
+                    }
+                    &:first-child {
+                        margin-right: 8px;
+                    }
+                        a {
+                        font-family: var(--font-base);
+                        font-size: var(--font-size-base);
+                        color: var(--color-text);
+                        line-height: var(--line-height-base);
+                    }
+
+                }
+            }
+        }
+    }
+}
