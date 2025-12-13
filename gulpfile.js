@@ -4,6 +4,7 @@ const terser = require('gulp-terser');
 const sass = require('gulp-sass')(require('sass'));
 const cleanCSS = require('gulp-clean-css');
 const browserSync = require('browser-sync').create();
+const fileInclude = require('gulp-file-include');
 const del = require('del');
 
 const paths = {
@@ -16,13 +17,27 @@ const paths = {
         dest: 'dist/css'
     },
     html: {
-        src: 'src/html/**/*.html'
+        src: 'src/html/templates/**/*.html',
+        watch: 'src/html/**/*.html',
+        dest: 'dist/html'
     },
     dist: 'dist'
 };
 
 function clean() {
     return del([paths.dist]);
+}
+
+function htmlBuild() {
+    return src(paths.html.src)
+        .pipe(
+            fileInclude({
+                prefix: '@@',
+                basepath: 'src/html/subtemplates'
+            })
+        )
+        .pipe(dest(paths.html.dest))
+        .pipe(browserSync.stream());
 }
 
 function jsBuild() {
@@ -34,10 +49,7 @@ function jsBuild() {
 
 function cssBuild() {
     return src(paths.scss.src)
-        .pipe(
-            sass({ outputStyle: 'compressed' })
-                .on('error', sass.logError)
-        )
+        .pipe(sass({ outputStyle: 'compressed' }).on('error', sass.logError))
         .pipe(concat('lumis-main.min.css'))
         .pipe(cleanCSS())
         .pipe(dest(paths.scss.dest));
@@ -61,29 +73,15 @@ function cssDev() {
 function serve() {
     browserSync.init({
         server: {
-            baseDir: ['src/html', 'dist'],
-            index: 'home.html'
+            baseDir: 'dist',
+            index: 'html/home.html'
         }
     });
 
     watch(paths.js.src, jsDev);
     watch(paths.scss.src, cssDev);
-    watch(paths.html.src).on('change', browserSync.reload);
+    watch(paths.html.watch, htmlBuild);
 }
 
-const build = series(
-    clean,
-    parallel(jsBuild, cssBuild)
-);
-
-const dev = series(
-    clean,
-    parallel(jsDev, cssDev),
-    serve
-);
-
-exports.clean = clean;
-exports.build = build;
-exports.dev = dev;
-exports.js = series(clean, jsBuild);
-exports.css = series(clean, cssBuild);
+exports.build = series(clean, parallel(jsBuild, cssBuild, htmlBuild));
+exports.dev = series(clean, parallel(jsDev, cssDev, htmlBuild), serve);
