@@ -91,23 +91,25 @@ async function createPokemonCard(pokemon) {
     card.classList.add('pokemon-card');
 
     card.innerHTML = `
-        <div class="card-front">
-            <div class="pokemon-type-container">
-                <p class="pokemon-type"></p>
-                <p class="pokemon-id">${formatID(data.id)}</p>
+        <div class="pokemon-card__inner">
+            <div class="card-front">
+                <div class="pokemon-type-container">
+                    <p class="pokemon-type"></p>
+                    <p class="pokemon-id">${formatID(data.id)}</p>
+                </div>
+                <img class="pokemon-img" src="${data.sprites.other['official-artwork'].front_default}" alt="${data.name}">
+                <h3 class="pokemon-name">${data.name}</h3>
             </div>
-            <img class="pokemon-img" src="${data.sprites.other['official-artwork'].front_default}" alt="${data.name}">
-            <h3 class="pokemon-name">${data.name}</h3>
-        </div>
 
-        <div class="card-back">
-            <img class="pokemon-img-back" src="${data.sprites.other.dream_world.front_default ||data.sprites.back_default || data.sprites.front_default}" alt="${data.name}">
-            <ul class="pokemon-stats">
-                ${data.stats.map(stat => `<li><span>${stat.stat.name.toUpperCase()}:</span> ${stat.base_stat}</li>`).join('')}
-            </ul>
-            <p> WEIGHT: <span>${data.weight / 10} kg</span></p>
-            <p> HEIGHT: <span>${data.height / 10} m</span></p>
-            <p class="evolutions">EVOLUTIONS: <span>${evolutions}</span></p>
+            <div class="card-back">
+                <img class="pokemon-img-back" src="${data.sprites.other.dream_world.front_default ||data.sprites.back_default || data.sprites.front_default}" alt="${data.name}">
+                <ul class="pokemon-stats">
+                    ${data.stats.map(stat => `<li><span>${stat.stat.name.toUpperCase()}:</span> ${stat.base_stat}</li>`).join('')}
+                </ul>
+                <p> WEIGHT: <span>${data.weight / 10} kg</span></p>
+                <p> HEIGHT: <span>${data.height / 10} m</span></p>
+                <p class="evolutions">EVOLUTIONS: <span>${evolutions}</span></p>
+            </div>
         </div>
     `;
 
@@ -133,6 +135,9 @@ async function renderPokemons(pokemons) {
         const card = await createPokemonCard(pokemon);
         pokemonList.appendChild(card);
     }
+
+    // ATIVA SLICK SOMENTE NO MOBILE (ADIÇÃO)
+    setTimeout(enableMobileSlick, 0);
 }
 
 // Atualiza os spans de paginação
@@ -223,10 +228,8 @@ searchInput.addEventListener('input', (e) => {
             return;
         }
 
-        // Oculta paginação nos resultados de busca
         paginationContainer.style.display = 'none';
 
-        // Busca por ID
         if(query.match(/^#?\d+$/)) {
             const id = query.replace('#','');
             try{
@@ -237,6 +240,7 @@ searchInput.addEventListener('input', (e) => {
                 pokemonList.innerHTML = '';
                 pokemonList.appendChild(card);
                 statusDiv.textContent = '';
+                setTimeout(enableMobileSlick, 0);
                 return;
             } catch(err){
                 pokemonList.innerHTML = '';
@@ -245,7 +249,6 @@ searchInput.addEventListener('input', (e) => {
             }
         }
 
-        // Busca por tipo
         const validTypes = Object.keys(typeColors);
         if(validTypes.includes(query)) {
             try{
@@ -273,7 +276,6 @@ searchInput.addEventListener('input', (e) => {
             }
         }
 
-        // Busca por nome parcial ou completo
         try {
             const res = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0`);
             const data = await res.json();
@@ -301,6 +303,41 @@ searchInput.addEventListener('search', () => {
         paginationContainer.style.display = 'flex';
     }
 });
+
+// ================================
+// SLICK MOBILE (ADIÇÃO ISOLADA)
+// ================================
+
+function isMobileView() {
+    return window.innerWidth < 1024;
+}
+
+function enableMobileSlick() {
+    if (!isMobileView() || typeof $ === 'undefined') return;
+
+    $('.pokemon-card__inner').each(function () {
+        const $el = $(this);
+
+        if ($el.hasClass('slick-initialized')) return;
+
+        $el.slick({
+            arrows: false,
+            dots: true,
+            infinite: false,
+            swipe: true,
+            fade: true,         
+            adaptiveHeight: true
+        });
+
+        // força recálculo depois do init
+        $el.on('setPosition', function () {
+            $el.slick('setPosition');
+        });
+    });
+}
+
+
+
 
 // Carrega primeira página
 loadPokemons(currentPage);
