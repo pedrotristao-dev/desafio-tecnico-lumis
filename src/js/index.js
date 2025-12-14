@@ -4,6 +4,7 @@ const searchInput = document.getElementById('search-input');
 const prevBtn = document.getElementById('prev');
 const nextBtn = document.getElementById('next');
 const pageInfo = document.getElementById('page-info');
+const paginationContainer = document.getElementById('pagination');
 
 let currentPage = 1;
 const limit = 18;
@@ -39,13 +40,12 @@ async function fetchPokemonDetails(url) {
 // Função para buscar evoluções
 async function fetchEvolutions(id) {
     try {
-        // Primeiro buscamos o species para obter evolution_chain
         const speciesRes = await fetch(`https://pokeapi.co/api/v2/pokemon-species/${id}/`);
+        if(!speciesRes.ok) throw new Error('Não encontrado');
         const speciesData = await speciesRes.json();
         const evoRes = await fetch(speciesData.evolution_chain.url);
         const evoData = await evoRes.json();
 
-        // Extrair nomes de evolução
         const evolutions = [];
         let current = evoData.chain;
         do {
@@ -55,13 +55,12 @@ async function fetchEvolutions(id) {
 
         return evolutions.join(' → ');
     } catch (err) {
-        console.error('Erro ao buscar evoluções:', err);
+        console.warn('Erro ao buscar evoluções:', err);
         return 'Não disponível';
     }
 }
 
-// Função para criar o card de um Pokémon
-// Mapa de cores por tipo
+// Cores por tipo
 const typeColors = {
   grass: '#78C850',
   fire: '#F08030',
@@ -83,7 +82,7 @@ const typeColors = {
   flying: '#A890F0'
 };
 
-// Função para criar o card de um Pokémon
+// Cria card do Pokémon
 async function createPokemonCard(pokemon) {
     const data = await fetchPokemonDetails(pokemon.url);
     const evolutions = await fetchEvolutions(data.id);
@@ -91,7 +90,6 @@ async function createPokemonCard(pokemon) {
     const card = document.createElement('div');
     card.classList.add('pokemon-card');
 
-    // Cria HTML do card
     card.innerHTML = `
         <div class="card-front">
             <div class="pokemon-type-container">
@@ -103,7 +101,7 @@ async function createPokemonCard(pokemon) {
         </div>
 
         <div class="card-back">
-            <img class="pokemon-img-back" src="${data.sprites.other.dream_world.front_default || data.sprites.front_default}" alt="${data.name}">
+            <img class="pokemon-img-back" src="${data.sprites.other.dream_world.front_default ||data.sprites.back_default || data.sprites.front_default}" alt="${data.name}">
             <ul class="pokemon-stats">
                 ${data.stats.map(stat => `<li><span>${stat.stat.name.toUpperCase()}:</span> ${stat.base_stat}</li>`).join('')}
             </ul>
@@ -113,19 +111,16 @@ async function createPokemonCard(pokemon) {
         </div>
     `;
 
-    // Aplica cores individuais para cada tipo
     const typeElement = card.querySelector('.pokemon-type');
     typeElement.innerHTML = data.types.map((t, i) => {
         const color = typeColors[t.type.name] || '#000';
-        // adiciona barra "/" entre tipos, exceto no último
-        return `<span style="color:${color}">${t.type.name.toUpperCase()}</span>${i < data.types.length - 1 ? ' / ' : ''}`;
+        return `<span style="color:${color}">${t.type.name}</span>${i < data.types.length - 1 ? ' / ' : ''}`;
     }).join('');
 
     return card;
 }
 
-
-// Função para renderizar lista de Pokémon
+// Renderiza Pokémon
 async function renderPokemons(pokemons) {
     pokemonList.innerHTML = '';
     if(pokemons.length === 0) {
@@ -140,19 +135,67 @@ async function renderPokemons(pokemons) {
     }
 }
 
-// Função principal para carregar página
+// Atualiza os spans de paginação
+function updatePagination() {
+    const pageSpans = [];
+    pageInfo.innerHTML = '';
+
+    const startPage = Math.max(1, currentPage - 1);
+    const endPage = Math.min(totalPages(), startPage + 2);
+
+    for(let i = startPage; i <= endPage; i++) {
+        const span = document.createElement('span');
+        span.textContent = i;
+        if(i === currentPage) span.classList.add('active-page');
+        span.addEventListener('click', () => {
+            currentPage = i;
+            loadPokemons(currentPage);
+        });
+        pageInfo.appendChild(span);
+    }
+
+    prevBtn.disabled = currentPage === 1;
+    nextBtn.disabled = currentPage === totalPages();
+    updateArrowStyles();
+}
+
+// Calcula total de páginas
+function totalPages() {
+    return Math.ceil(totalPokemons / limit);
+}
+
+// Atualiza estilo dos arrows
+function updateArrowStyles() {
+    const prevArrow = document.querySelector('.arrow-prev svg path');
+    const nextArrow = document.querySelector('.arrow-next svg path');
+
+    if(prevBtn.disabled) {
+        prevArrow.style.stroke = '#757575';
+        prevArrow.style.cursor = 'not-allowed';
+    } else {
+        prevArrow.style.stroke = '#1E1E1E';
+        prevArrow.style.cursor = 'pointer';
+    }
+
+    if(nextBtn.disabled) {
+        nextArrow.style.stroke = '#757575';
+        nextArrow.style.cursor = 'not-allowed';
+    } else {
+        nextArrow.style.stroke = '#1E1E1E';
+        nextArrow.style.cursor = 'pointer';
+    }
+}
+
+// Carrega página
 async function loadPokemons(page = 1) {
     const offset = (page - 1) * limit;
     const pokemons = await fetchPokemons(limit, offset);
     renderPokemons(pokemons);
-
-    // Atualiza info da página
-    pageInfo.textContent = `${currentPage}`;
-    prevBtn.disabled = currentPage === 1;
-    nextBtn.disabled = currentPage * limit >= totalPokemons;
+    updatePagination();
+    paginationContainer.style.display = 'flex';
 }
 
-// Eventos de paginação
+// Paginação
 prevBtn.addEventListener('click', () => {
     if(currentPage > 1) {
         currentPage--;
@@ -160,35 +203,104 @@ prevBtn.addEventListener('click', () => {
     }
 });
 nextBtn.addEventListener('click', () => {
-    currentPage++;
-    loadPokemons(currentPage);
+    if(currentPage < totalPages()) {
+        currentPage++;
+        loadPokemons(currentPage);
+    }
 });
+document.querySelector('.arrow-prev').addEventListener('click', () => prevBtn.click());
+document.querySelector('.arrow-next').addEventListener('click', () => nextBtn.click());
 
-// Busca instantânea
+// Busca avançada
 let searchTimeout;
 searchInput.addEventListener('input', (e) => {
     clearTimeout(searchTimeout);
     const query = e.target.value.toLowerCase().trim();
+
     searchTimeout = setTimeout(async () => {
         if(query === '') {
             loadPokemons(currentPage);
             return;
         }
-        try {
-            statusDiv.textContent = 'Buscando...';
-            const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${query}`);
-            if(!res.ok) throw new Error('Pokémon não encontrado');
-            const data = await res.json();
-            const card = await createPokemonCard({name: data.name, url: `https://pokeapi.co/api/v2/pokemon/${data.id}/`});
-            pokemonList.innerHTML = '';
-            pokemonList.appendChild(card);
-            statusDiv.textContent = '';
-        } catch(err) {
-            pokemonList.innerHTML = '';
-            statusDiv.textContent = 'Pokémon não encontrado';
+
+        // Oculta paginação nos resultados de busca
+        paginationContainer.style.display = 'none';
+
+        // Busca por ID
+        if(query.match(/^#?\d+$/)) {
+            const id = query.replace('#','');
+            try{
+                const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+                if(!res.ok) throw new Error('Pokémon não encontrado');
+                const data = await res.json();
+                const card = await createPokemonCard({name: data.name, url:`https://pokeapi.co/api/v2/pokemon/${data.id}/`});
+                pokemonList.innerHTML = '';
+                pokemonList.appendChild(card);
+                statusDiv.textContent = '';
+                return;
+            } catch(err){
+                pokemonList.innerHTML = '';
+                statusDiv.textContent = 'Pokémon não encontrado';
+                return;
+            }
         }
-    }, 500); // delay de 500ms para não buscar a cada tecla
+
+        // Busca por tipo
+        const validTypes = Object.keys(typeColors);
+        if(validTypes.includes(query)) {
+            try{
+                const typeRes = await fetch(`https://pokeapi.co/api/v2/type/${query}`);
+                if(!typeRes.ok) throw new Error('Tipo não encontrado');
+                const typeData = await typeRes.json();
+
+                const promises = typeData.pokemon.map(async p => {
+                    try {
+                        const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${p.pokemon.name}`);
+                        if(!res.ok) return null;
+                        return {name: p.pokemon.name, url:`https://pokeapi.co/api/v2/pokemon/${p.pokemon.name}/`};
+                    } catch(err) {
+                        return null;
+                    }
+                });
+
+                const filteredPokemons = (await Promise.all(promises)).filter(p => p !== null);
+                renderPokemons(filteredPokemons);
+                return;
+            } catch(err){
+                pokemonList.innerHTML = '';
+                statusDiv.textContent = 'Tipo não encontrado';
+                return;
+            }
+        }
+
+        // Busca por nome parcial ou completo
+        try {
+            const res = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=100000&offset=0`);
+            const data = await res.json();
+            const matched = data.results.filter(p => p.name.includes(query));
+            const filtered = matched.map(p => ({name:p.name,url:`https://pokeapi.co/api/v2/pokemon/${p.name}/`}));
+            if(filtered.length === 0){
+                pokemonList.innerHTML = '';
+                statusDiv.textContent = 'Pokémon não encontrado';
+                return;
+            }
+            renderPokemons(filtered);
+            statusDiv.textContent = '';
+        } catch(err){
+            pokemonList.innerHTML = '';
+            statusDiv.textContent = 'Erro ao buscar Pokémon';
+        }
+
+    }, 500);
 });
 
-// Carrega a primeira página ao iniciar
+// Evento de X nativo do input para resetar busca
+searchInput.addEventListener('search', () => {
+    if(searchInput.value === '') {
+        loadPokemons(currentPage);
+        paginationContainer.style.display = 'flex';
+    }
+});
+
+// Carrega primeira página
 loadPokemons(currentPage);

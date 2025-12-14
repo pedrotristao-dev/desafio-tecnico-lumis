@@ -22,6 +22,7 @@
             }
         }
         &__icon {
+            transition: opacity 0.2s;
             position: absolute;
             right: 16px;
             top: 50%;
@@ -33,4 +34,9 @@
             background-size: contain;
         }
     }
+}
+
+input:focus + .search__icon,
+input:not(:placeholder-shown) + .search__icon {
+  opacity: 0; 
 }
