@@ -1,0 +1,42 @@
+.creator-history {
+    padding-bottom: 70px;
+    .container {
+        display: flex;
+        justify-content: center;
+        @media (max-width: 1024px) {
+            display: block;
+        }
+    }
+    .creator-img {
+        img {
+            @media (max-width: 1024px) {
+                display: block;
+                margin: 0 auto;
+
+            }
+        }
+    }
+    .creator-text {
+        font-family:  var(--font-base);
+        font-size: 16px;
+        padding-left: 25px;
+        width: 45%;
+        text-align: justify;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        @media (max-width: 1024px) {
+            width: 80%;
+            padding-left: 0px;
+            margin: 0 auto;
+            padding-top: 25px;
+            display: block;
+        }
+        h2 {
+            font-weight: bold;
+            color: #212E4C;
+            font-size: 32px;
+            padding-bottom: 15px;
+        }
+    }
+}

@@ -13,23 +13,36 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick-theme.css">
 
 </head>
-<body>
+<body class="home">
 @@include('header.html')
 
-<section class="pokedex">
+<section class="searchbox">
   <div class="container">
     @@include('searchbox.html')
-
-    <div id="status" class="status"></div>
-    <div id="pokemon-list"></div>
-
-    @@include('pagination.html')
   </div>
-  
+  <div id="home-search-status"></div>
+  <div id="home-search-results"></div>
+</section>
+
+<section class="banners-caroussel">
+  <div class="container">
+    @@include('banners-caroussel.html')
+  </div>
+</section>
+
+<section class="onde-tudo-iniciou">
+  <h2 class="section-title">Onde tudo iniciou:</h2>
+    <div class="container" id="home-pokemon-shelf"></div>
+</section>
+
+<section class="creator">
+  <div class="container">
+    @@include('creator-history.html')
+  </div>
 </section>
 
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
-  <script src="http://localhost:3000/js/lumis-main.js"></script>
+  <script type="module" src="http://localhost:3000/js/lumis-main.js"></script>
 </body>
 </html>

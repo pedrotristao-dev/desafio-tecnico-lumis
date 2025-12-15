@@ -1,0 +1,15 @@
+.pokemon {
+    header {
+        .menu {
+            nav {
+                ul {
+                    li {
+                        &:last-child {
+                            background: #F5F5F5;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -24,13 +24,13 @@
         grid-auto-rows: auto;
         gap: 15px;
         padding-bottom: 104px;
-        // @media (max-width: 1024px) {
-        //   grid-template-columns: repeat(3, 1fr);
-        //   gap: 10px;
-        // }
-        // @media (max-width: 600px) {
-        //   grid-template-columns: repeat(2, 1fr);
-        // }
+        @media (max-width: 1024px) {
+          grid-template-columns: repeat(3, 1fr) !important;
+          gap: 10px !important;
+        }
+        @media (max-width: 600px) {
+          grid-template-columns: repeat(2, 1fr) !important;
+        }
         .pokemon {
             &-card {
               &__inner {
@@ -42,6 +42,11 @@
                 width: 100%;
                 position: relative;
                 min-height: 285px; 
+                @media (max-width: 1024px) {
+                  perspective: none;
+                  min-height: 285px;
+                  overflow: hidden;
+                }
                 .card-front,
                 .card-back {
                     width: 100%;
@@ -172,26 +177,11 @@
 }
 
 @media (max-width: 1023px) {
-
-  #pokemon-list {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 10px !important;
-  }
-
-  .pokemon-card {
-    perspective: none;
-    min-height: 285px;
-    overflow: hidden;
-  }
-
   .pokemon-card__inner,
   .pokemon-card__inner .slick-list,
   .pokemon-card__inner .slick-track {
     width: 100%;
   }
-
-  /* desliga flip */
   .pokemon-card .card-front,
   .pokemon-card .card-back {
     position: relative;
@@ -201,16 +191,8 @@
     transform: none;
     backface-visibility: visible;
   }
-
   .pokemon-card:hover .card-front,
   .pokemon-card:hover .card-back {
     transform: none;
-  }
-}
-
-
-@media (max-width: 650px) {
-  #pokemon-list {
-    grid-template-columns: repeat(2, 1fr) !important;
   }
 }

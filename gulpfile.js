@@ -5,6 +5,7 @@ const sass = require('gulp-sass')(require('sass'));
 const cleanCSS = require('gulp-clean-css');
 const browserSync = require('browser-sync').create();
 const fileInclude = require('gulp-file-include');
+const imagemin = require('gulp-imagemin');
 const del = require('del');
 
 const paths = {
@@ -20,6 +21,10 @@ const paths = {
         src: 'src/html/templates/**/*.html',
         watch: 'src/html/**/*.html',
         dest: 'dist/html'
+    },
+    img: {
+        src: 'src/img/**/*',
+        dest: 'dist/img'
     },
     dist: 'dist'
 };
@@ -49,7 +54,10 @@ function jsBuild() {
 
 function cssBuild() {
     return src(paths.scss.src)
-        .pipe(sass({ outputStyle: 'compressed' }).on('error', sass.logError))
+        .pipe(
+            sass({ outputStyle: 'compressed' })
+                .on('error', sass.logError)
+        )
         .pipe(concat('lumis-main.min.css'))
         .pipe(cleanCSS())
         .pipe(dest(paths.scss.dest));
@@ -70,6 +78,13 @@ function cssDev() {
         .pipe(browserSync.stream());
 }
 
+function imgBuild() {
+    return src(paths.img.src)
+        .pipe(imagemin())
+        .pipe(dest(paths.img.dest))
+        .pipe(browserSync.stream());
+}
+
 function serve() {
     browserSync.init({
         server: {
@@ -81,7 +96,21 @@ function serve() {
     watch(paths.js.src, jsDev);
     watch(paths.scss.src, cssDev);
     watch(paths.html.watch, htmlBuild);
+    watch(paths.img.src, imgBuild);
 }
 
-exports.build = series(clean, parallel(jsBuild, cssBuild, htmlBuild));
-exports.dev = series(clean, parallel(jsDev, cssDev, htmlBuild), serve);
+exports.build = series(
+    clean,
+    parallel(jsBuild, cssBuild, htmlBuild, imgBuild)
+);
+
+exports.dev = series(
+    clean,
+    parallel(jsDev, cssDev, htmlBuild, imgBuild),
+    serve
+);
+
+exports.img = series(
+    clean,
+    imgBuild
+);
