@@ -5,10 +5,32 @@ header {
         display: flex;
         justify-content: space-between;
         padding: 30px 33px;
+        @media (max-width: 1024px) {
+            flex-direction: column;
+            align-items: center;
+        }
+        .logo-icon {
+            @media (max-width: 1024px) {
+                width: 300px;
+            }
+            svg {
+                width: 100%;
+                height: 100%;
+                @media (max-width: 1024px) {
+                    width: 80%;
+                    height: 100%;
+                    display: block;
+                    margin: 0 auto;
+                }
+            }
+        }
     }
     .menu {
         display: flex;
         align-items: center;
+        @media (max-width: 1024px) {
+            margin-top: 20px;
+        }
         nav {
             ul {
                 display: flex;
@@ -23,7 +45,7 @@ header {
                         margin-right: 8px;
                     }
                         a {
-                        font-family: var(--font-base);
+                        font-family: "Inter", sans-serif;
                         font-size: var(--font-size-base);
                         color: var(--color-text);
                         line-height: var(--line-height-base);

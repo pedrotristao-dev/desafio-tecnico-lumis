@@ -5,6 +5,7 @@ const sass = require('gulp-sass')(require('sass'));
 const cleanCSS = require('gulp-clean-css');
 const browserSync = require('browser-sync').create();
 const fileInclude = require('gulp-file-include');
+const imagemin = require('gulp-imagemin');
 const del = require('del');
 
 const paths = {
@@ -21,6 +22,10 @@ const paths = {
         watch: 'src/html/**/*.html',
         dest: 'dist/html'
     },
+    img: {
+        src: 'src/img/**/*',
+        dest: 'dist/img'
+    },
     dist: 'dist'
 };
 
@@ -28,6 +33,7 @@ function clean() {
     return del([paths.dist]);
 }
 
+// HTML
 function htmlBuild() {
     return src(paths.html.src)
         .pipe(
@@ -40,6 +46,7 @@ function htmlBuild() {
         .pipe(browserSync.stream());
 }
 
+// JS
 function jsBuild() {
     return src(paths.js.src)
         .pipe(concat('lumis-main.min.js'))
@@ -47,19 +54,20 @@ function jsBuild() {
         .pipe(dest(paths.js.dest));
 }
 
+function jsDev() {
+    return src(paths.js.src)
+        .pipe(concat('lumis-main.js'))
+        .pipe(dest(paths.js.dest))
+        .pipe(browserSync.stream());
+}
+
+// CSS
 function cssBuild() {
     return src(paths.scss.src)
         .pipe(sass({ outputStyle: 'compressed' }).on('error', sass.logError))
         .pipe(concat('lumis-main.min.css'))
         .pipe(cleanCSS())
         .pipe(dest(paths.scss.dest));
-}
-
-function jsDev() {
-    return src(paths.js.src)
-        .pipe(concat('lumis-main.js'))
-        .pipe(dest(paths.js.dest))
-        .pipe(browserSync.stream());
 }
 
 function cssDev() {
@@ -70,6 +78,15 @@ function cssDev() {
         .pipe(browserSync.stream());
 }
 
+// Img
+function imgBuild() {
+    return src(paths.img.src)
+        .pipe(imagemin())
+        .pipe(dest(paths.img.dest))
+        .pipe(browserSync.stream());
+}
+
+// Watch
 function serve() {
     browserSync.init({
         server: {
@@ -81,7 +98,37 @@ function serve() {
     watch(paths.js.src, jsDev);
     watch(paths.scss.src, cssDev);
     watch(paths.html.watch, htmlBuild);
+    watch(paths.img.src, imgBuild);
 }
 
-exports.build = series(clean, parallel(jsBuild, cssBuild, htmlBuild));
-exports.dev = series(clean, parallel(jsDev, cssDev, htmlBuild), serve);
+// Build
+exports.build = series(
+    clean,
+    parallel(jsBuild, cssBuild, htmlBuild, imgBuild)
+);
+
+exports.dev = series(
+    clean,
+    parallel(jsDev, cssDev, htmlBuild, imgBuild),
+    serve
+);
+
+exports.js = series(
+    clean,
+    jsBuild
+);
+
+exports.css = series(
+    clean,
+    cssBuild
+);
+
+exports.img = series(
+    clean,
+    imgBuild
+);
+
+exports.html = series(
+    clean,
+    htmlBuild
+);

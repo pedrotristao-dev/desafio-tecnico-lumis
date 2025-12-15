@@ -1,0 +1,35 @@
+#pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding-bottom: 54px;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    button {
+        padding: 5px 10px;
+        border: none;
+        background: none;
+        color: #1E1E1E;
+        border-radius: 6px;
+        cursor: pointer;
+        font-family: 'Inter', sans-serif;
+        &:disabled {
+            cursor: not-allowed;
+            color: #757575;
+        }
+    }
+    .arrow-next, .arrow-prev {
+        cursor: pointer;
+    }
+    #page-info {
+        span {
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .active-page {
+            background-color: #2C2C2C;
+            color: #fff;
+        }
+    }
+}
