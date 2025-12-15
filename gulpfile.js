@@ -33,6 +33,7 @@ function clean() {
     return del([paths.dist]);
 }
 
+// HTML
 function htmlBuild() {
     return src(paths.html.src)
         .pipe(
@@ -45,6 +46,7 @@ function htmlBuild() {
         .pipe(browserSync.stream());
 }
 
+// JS
 function jsBuild() {
     return src(paths.js.src)
         .pipe(concat('lumis-main.min.js'))
@@ -52,22 +54,20 @@ function jsBuild() {
         .pipe(dest(paths.js.dest));
 }
 
-function cssBuild() {
-    return src(paths.scss.src)
-        .pipe(
-            sass({ outputStyle: 'compressed' })
-                .on('error', sass.logError)
-        )
-        .pipe(concat('lumis-main.min.css'))
-        .pipe(cleanCSS())
-        .pipe(dest(paths.scss.dest));
-}
-
 function jsDev() {
     return src(paths.js.src)
         .pipe(concat('lumis-main.js'))
         .pipe(dest(paths.js.dest))
         .pipe(browserSync.stream());
+}
+
+// CSS
+function cssBuild() {
+    return src(paths.scss.src)
+        .pipe(sass({ outputStyle: 'compressed' }).on('error', sass.logError))
+        .pipe(concat('lumis-main.min.css'))
+        .pipe(cleanCSS())
+        .pipe(dest(paths.scss.dest));
 }
 
 function cssDev() {
@@ -78,6 +78,7 @@ function cssDev() {
         .pipe(browserSync.stream());
 }
 
+// Img
 function imgBuild() {
     return src(paths.img.src)
         .pipe(imagemin())
@@ -85,6 +86,7 @@ function imgBuild() {
         .pipe(browserSync.stream());
 }
 
+// Watch
 function serve() {
     browserSync.init({
         server: {
@@ -99,6 +101,7 @@ function serve() {
     watch(paths.img.src, imgBuild);
 }
 
+// Build
 exports.build = series(
     clean,
     parallel(jsBuild, cssBuild, htmlBuild, imgBuild)
@@ -110,7 +113,22 @@ exports.dev = series(
     serve
 );
 
+exports.js = series(
+    clean,
+    jsBuild
+);
+
+exports.css = series(
+    clean,
+    cssBuild
+);
+
 exports.img = series(
     clean,
     imgBuild
+);
+
+exports.html = series(
+    clean,
+    htmlBuild
 );
