@@ -1,6 +1,6 @@
 # Desafio Técnico – Lumis
 
-Repositório destinado ao desenvolvimento do desafio técnico para Desenvolvedor Front-End Lumis. A aplicação consiste em uma Pokédex que consome dados da PokéAPI, com foco em organização de código, performance e boas práticas de front-end.
+Repositório destinado ao desenvolvimento do desafio técnico para Desenvolvedor Front-End Lumis. A aplicação consiste em uma Pokédex que consome dados da PokéAPI, permitindo a busca de Pokémon por nome sem recarregar a página, com foco em organização de código, performance e boas práticas de front-end.
 
 ---
 
